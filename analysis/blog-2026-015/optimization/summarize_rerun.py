@@ -24,7 +24,7 @@ if len(sys.argv) < 2:
 ROOT = sys.argv[1]
 ARMS = ["original", "none", "kit", "ours", "both", "main", "kitfk", "fkonly", "fk", "mallocenv", "nomalloc",
         "stock", "stockdet", "stockmalloc", "exact", "fast",   # run_kit_modes.sh
-        "evaluate", "attribute", "marginalize",         # run_cherimoya.sh
+        "evaluate", "attribute", "marginalize", "forward", "evaluate_phases",   # run_cherimoya.sh
         "orig_predict", "ref_predict", "ref_predict_fast", "orig_attr", "ref_attr", "orig_contribs", "ref_contribs"]  # run_headtohead.sh
 RATIOS = [("kit", "none"), ("ours", "none"), ("both", "none"), ("main", "none"),
           ("kitfk", "none"), ("fkonly", "none"), ("fk", "none"),

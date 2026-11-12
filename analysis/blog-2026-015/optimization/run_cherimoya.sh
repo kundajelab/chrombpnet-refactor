@@ -27,6 +27,15 @@
 #                the full 2,114 bp window, 20 shuffled references (contribs_bw)
 #   marginalize  the fold's 5 motifs inserted into each test-chromosome
 #                non-peak                                         (footprints)
+# and, for the like-for-like head-to-head (submit_cherimoya_fair.sh,
+# summarize_headtohead.py), two arms on evaluate's parameters, timed by
+# cherimoya_timer.py:
+#   forward          the forward alone over evaluate's 20,000 peaks, as
+#                    forward_timer.py times chrombpnet-refactor's (FORWARD_REPEATS,
+#                    3, repeats in each run; their median is the run's value)
+#   evaluate_phases  evaluate itself, unchanged, with each phase timed (imports,
+#                    model load, extract_loci, the first call, the rest of the
+#                    predictions, the metrics)
 # The work is not identical, and the blog's footnote says so: cherimoya has one
 # model per fold (no bias factorization: ATAC models are trained on the
 # observed signal), evaluate writes metrics but no predicted bigWig, attribute
@@ -51,7 +60,10 @@
 #        pred_bw and footprints ran; attribute keeps cherimoya's 64), COMPILE
 #        (unset = cherimoya's defaults: evaluate and marginalize compiled,
 #        attribute not; 0 or 1 for all), N_REGIONS (20000), N_CONTRIB (2000),
-#        N_NONPEAKS (all; a cap for smoke tests),
+#        N_NONPEAKS (all; a cap for smoke tests), FORWARD_REPEATS (3),
+#        RUN_KIND (a suffix for the run tag, <gpu>_<arch>_cherimoya-<kind>, so new
+#        arms leave the plain job's timings as they are; such a job uses the plain
+#        job's kernel cache, CACHE_TAG, so nothing it compiled is compiled again),
 #        RUN_TAG, OUT_ROOT (site.env's OPTIMIZATION_OUT), DEVICE (cuda; cpu for a smoke
 #        test), CONTAINER, CHERIMOYA_ENV (CONDA_ROOT/envs/cherimoya), INPUT_PY (the
 #        PyTorch env's python), TRITON_CACHE_DIR, TORCHINDUCTOR_CACHE_DIR, ALLOW_BUSY_GPU
@@ -80,8 +92,8 @@ N_REGIONS="${N_REGIONS:-20000}"
 N_CONTRIB="${N_CONTRIB:-2000}"
 for arm in ${ARMS_ARG//,/ }; do
   case "${arm}" in
-    evaluate|attribute|marginalize) ;;
-    *) echo "unknown arm '${arm}' (expected evaluate, attribute, marginalize)" >&2; exit 2 ;;
+    evaluate|attribute|marginalize|forward|evaluate_phases) ;;
+    *) echo "unknown arm '${arm}' (expected evaluate, attribute, marginalize, forward, evaluate_phases)" >&2; exit 2 ;;
   esac
 done
 
@@ -143,13 +155,17 @@ unset PYTHONPATH
 select_gpu
 ARCH="cuda-${GPU_CC//./}"
 GPU_SLUG="$(echo "${GPU_NAME}" | tr -cs '[:alnum:]' '-' | sed 's/^-*//; s/-*$//')"
-RUN_TAG="${RUN_TAG:-${GPU_SLUG}_${ARCH}_cherimoya$(host_suffix)}"
+BASE_TAG="${GPU_SLUG}_${ARCH}_cherimoya$(host_suffix)"
+RUN_TAG="${RUN_TAG:-${GPU_SLUG}_${ARCH}_cherimoya${RUN_KIND:+-${RUN_KIND}}$(host_suffix)}"
 start_results "${OUT_ROOT}/${RUN_TAG}/fold_${FOLD_NUM}"
 # Compiled kernels (Triton's, and torch.compile's: cherimoya compiles evaluate
 # and marginalize by default) persist across this task's runs, in a cache of
 # its own. With one cache shared by the array's tasks (2026-10-27, L40S), 5 of
 # 45 timed runs took 10-15x longer while other tasks were compiling into it.
-CACHE_ROOT="${CHERIMOYA_MODELS}/.cache/${CACHE_KEY}/${RUN_TAG}/fold_${FOLD_NUM}"
+# A RUN_KIND job reuses the plain job's cache of the same fold (its forward and
+# evaluate_phases arms compile what evaluate compiled), still one per task.
+CACHE_TAG="${CACHE_TAG:-$([[ -n "${RUN_KIND:-}" ]] && echo "${BASE_TAG}" || echo "${RUN_TAG}")}"
+CACHE_ROOT="${CHERIMOYA_MODELS}/.cache/${CACHE_KEY}/${CACHE_TAG}/fold_${FOLD_NUM}"
 export TRITON_CACHE_DIR="${TRITON_CACHE_DIR:-${CACHE_ROOT}/triton}"
 export TORCHINDUCTOR_CACHE_DIR="${TORCHINDUCTOR_CACHE_DIR:-${CACHE_ROOT}/inductor}"
 mkdir -p "${TRITON_CACHE_DIR}" "${TORCHINDUCTOR_CACHE_DIR}"
@@ -172,6 +188,7 @@ echo " run tag   : ${RUN_TAG}    fold ${FOLD_NUM}    host $(hostname) (${CLUSTER
 echo " GPU       : ${GPU_ID}: ${GPU_NAME} (${ARCH})    load average $(cut -d' ' -f1-3 /proc/loadavg), $(nproc) CPUs"
 echo " inputs    : ${n_regions} peaks, ${n_contrib} for attribution, ${n_nonpeaks} test non-peaks, 5 motifs"
 echo " rounds    : ${ROUNDS}    arms: ${ARMS_ARG}    batch ${BATCH_SIZE}    compile ${COMPILE:-cherimoya default}"
+echo " caches    : ${TRITON_CACHE_DIR} (Triton), ${TORCHINDUCTOR_CACHE_DIR} (Inductor)"
 echo " model     : ${MODEL}"
 echo " output    : ${WORK}"
 echo "=================================================================="
@@ -215,7 +232,7 @@ def loci(name, n):
         target.writelines(line for i, line in zip(range(n), source))
     return small
 common = {"model": model, "sequences": genome, "chroms": None, "device": device}
-if arm == "evaluate":
+if arm in ("evaluate", "forward", "evaluate_phases"):   # the last two time evaluate's own work
     p = dict(common, loci=loci("regions", 2000), signals=[signal], batch_size=int(batch),
              performance_filename=out + "/performance.tsv")
 elif arm == "attribute":
@@ -239,7 +256,13 @@ run_arm () {  # arm outdir warm -> "status seconds"
   rm -rf "${out}" 2>/dev/null || mv "${out}" "${out}.stale.$(date +%s)"
   mkdir -p "${out}"
   write_params "${arm}" "${out}" "${warm}"
-  ( cd "${out}" && in_env "${out}/time" cherimoya "${arm}" -p "${out}/params.json" ) > "${out}/run.log" 2>&1 && rc=0 || rc=$?
+  local command=(cherimoya "${arm}" -p "${out}/params.json")
+  case "${arm}" in
+    forward) command=(python -I "${HERE}/cherimoya_timer.py" forward "${out}/forward.json" "${out}/params.json"
+                      "${FORWARD_REPEATS:-3}") ;;
+    evaluate_phases) command=(python -I "${HERE}/cherimoya_timer.py" phases "${out}/phases.json" "${out}/params.json") ;;
+  esac
+  ( cd "${out}" && in_env "${out}/time" "${command[@]}" ) > "${out}/run.log" 2>&1 && rc=0 || rc=$?
   if [[ ${rc} -eq 0 && -f "${out}/time" ]]; then
     read -r _ t0 t1 < "${out}/time"
     echo "ok $(awk -v a="${t1}" -v b="${t0}" 'BEGIN{printf "%.1f", a-b}')"
@@ -294,9 +317,9 @@ for (( round = 0; round < ROUNDS; round++ )); do
       record "${arm}" "${round}" "${i}" "" "${status}" "${WORK}/r${round}_${arm}/run.log"
       tail -10 "${WORK}/r${round}_${arm}/run.log" | sed 's/^/  | /'
     fi
-    # Keep the logs, parameters and evaluate's metrics; the arrays add up.
+    # Keep the logs, parameters, evaluate's metrics and cherimoya_timer.py's records; the arrays add up.
     find "${WORK}/r${round}_${arm}" -type f ! -name run.log ! -name params.json ! -name time \
-      ! -name performance.tsv -delete 2>/dev/null || true
+      ! -name performance.tsv ! -name forward.json ! -name phases.json -delete 2>/dev/null || true
   done
 done
 echo "timings: ${SUMMARY}"

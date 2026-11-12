@@ -378,6 +378,30 @@ sbatch ${SBATCH_SITE_ARGS} ${SBATCH_L40S} run_headtohead.sh slurm
 python summarize_rerun.py "${OPTIMIZATION_OUT}"   # run tag *_headtohead: orig_/ref_ predict, attr, contribs
 ```
 
+### Like for like (`submit_cherimoya_fair.sh`, `summarize_headtohead.py`)
+
+The two packages run different models: chrombpnet's full model (bias model
+and main tower) needs about 12.2 GMAC per 2,114 bp sequence, cherimoya's
+CATv1 about 1.3, 9.4x less. So the commands' times compare the models as
+much as the software. `summarize_headtohead.py` splits each `predict`-style
+command into its forward over the 20,000 peaks and the rest (start-up,
+imports, model load and kernel compiling, reading sequences and signal,
+metrics), gives each forward's rate in TFLOP/s, and normalizes the
+attribution rows by forward compute. Everything but cherimoya's side comes
+from jobs already run: the head-to-head jobs above, the Section 4 inference
+row's forwards (`*_sections34-fast`: `forward_timer.py`, and the original's
+forward stage), and the cherimoya job's commands. The new job times
+cherimoya's forward alone as `forward_timer.py` timed chrombpnet-refactor's
+(`forward`), and its `evaluate` itself, unchanged, phase by phase
+(`evaluate_phases`), with `cherimoya_timer.py`. It runs under its own run tag
+(`*_cherimoya-fair`) and reuses the earlier cherimoya job's per-fold kernel
+cache, so nothing is compiled again where that cache still holds.
+
+```bash
+bash submit_cherimoya_fair.sh                       # L40S, folds 0-4, 3 rounds
+python summarize_headtohead.py "${OPTIMIZATION_OUT}"
+```
+
 ### The blog's last values (`submit_blog_remaining.sh`)
 
 As of 2026-10-30 two jobs fill everything still open in blog 2026-015:
