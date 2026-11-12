@@ -183,20 +183,28 @@ def main():
         def phase(key):
             return median([r[key] for r in phases])
         shell = median(fair.get("evaluate_phases", []))
-        starts = []
+        starts, exits = [], []
         for r, path in zip(phases, sorted(glob.glob(os.path.join(ROOT, tags["cherimoya-fair"], "fold_*",
                                                                "r*_evaluate_phases", "phases.json")))):
             timefile = os.path.join(os.path.dirname(path), "time")
             if os.path.exists(timefile):
-                starts.append(r["started_wall"] - float(open(timefile).read().split()[1]))
+                t0, t1 = (float(x) for x in open(timefile).read().split()[1:3])
+                starts.append(r["started_wall"] - t0)
+                exits.append(t1 - r["started_wall"] - r["script_s"])
+        predictions = median([r["first_call_s"] + r["predict_rest_s"] for r in phases])
         print("cherimoya evaluate, phase by phase (%d runs):" % len(phases))
         for label, value in (("before the script: Python's start-up (and the container's)", median(starts)),
                              ("imports", phase("imports_s")), ("model load", phase("load_s")),
                              ("extract_loci (sequences and observed signal)", phase("extract_loci_s")),
-                             ("first call (traces the compiled forward, loads its kernels)", phase("first_call_s")),
+                             ("first call (sets up the compiled forward, tunes its kernels)", phase("first_call_s")),
                              ("the rest of the predictions", phase("predict_rest_s")),
-                             ("metrics", phase("metrics_s")), ("the rest of evaluate", phase("other_s"))):
+                             ("metrics", phase("metrics_s")), ("the rest of evaluate", phase("other_s")),
+                             ("after the script: Python's exit", median(exits))):
             print("  %-62s %s" % (label, fmt(value, 2)))
+        if predictions is not None and fw["cherimoya"] is not None:
+            print("  %-62s %s, of which the forward alone %s: %s beyond it (setting up the compiled forward"
+                  " and tuning its kernels, per batch shape, in each new process)" % ("predictions (first call and the rest)", fmt(predictions, 2),
+                                                          fmt(fw["cherimoya"], 2), fmt(predictions - fw["cherimoya"], 2)))
         earlier = total["cherimoya"]
         note = ""
         if shell and earlier and abs(shell - earlier) / earlier > 0.15:

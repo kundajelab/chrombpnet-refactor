@@ -25,7 +25,7 @@ forward  The forward alone, as forward_timer.py times chrombpnet-refactor's
 phases   cherimoya's evaluate command itself (cherimoya_cli.commands.evaluate),
          unchanged, with timers around what it calls: the model load,
          extract_loci, tangermeme's predict (and, inside it, the model's first
-         call, which traces the compiled forward and loads its kernels), and
+         call, which sets up the compiled forward and tunes its kernels), and
          the metrics; what is left of the command is the metrics table. The
          modules evaluate imports are imported first, and timed apart, so
          their functions can be wrapped. run_cherimoya.sh times the whole
