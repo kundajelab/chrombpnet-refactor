@@ -336,6 +336,41 @@ truncated, 8 MB of 300 MB), so they have no agreement rows. On DNase the origina
 now `--dnase-convention right-deprecated`; the engines the package default
 (both-half).
 
+### In the confident part of each region (`run_center_summarize.sh`)
+
+A reader asked whether the comparison holds up where it matters: "limiting
+your correlation comparison to just the center (e.g. 400 bp) of each region,
+where the main peak is ... the more confident contribution scores (e.g.
+anything above 0.005) are much more consistent. When I've compared folds
+across a single model in this way, I get close to 0.9."
+`run_center_summarize.py` reads the same runs again and writes, to
+`${ROOT}/analysis/center-400/`:
+
+- `predictions_center.tsv`: every model's test-peak counts r and median
+  profile JSD (base 2), against the observed signal and against the
+  original's predictions, over the whole 1,000 bp output and its central
+  400 bp.
+- `contributions_center.tsv`: DeepSHAP agreement per region over the whole
+  2,114 bp input, its central 400 bp, the positions where either run's
+  projected score passes |0.005|, and both; with a pooled r over every kept
+  value. Three designs: the blog's (against the stored original scores,
+  where they still exist), every dataset and fold against the original
+  model rescored with seed 1 (`original:seed1`), and each model family's
+  next fold against this fold's (the reader's comparison).
+- `summary.txt`: the blog's averages (over counts/profile x hypothetical/
+  projected, datasets and folds) per subset, and a check of the
+  whole-window rows against `profile-stopgrad-off/`'s tables.
+
+The stored original scores (`DEEPLIFT_*_DIR`, ~6-11 GB each) were deleted
+from their directories on 2026-11-02, all but ENCSR163PKT's (counts folds
+0-4, profile folds 0-2 and 4). `contributions.tsv` (2026-10-18) predates
+that, so its rows stand, but the blog's design can be re-read only for
+ENCSR163PKT; the other datasets are compared against `original:seed1`.
+
+```bash
+sbatch <SBATCH_SITE_ARGS> run_center_summarize.sh     # or ./run_center_summarize.sh here (CPU only, ~1 h)
+```
+
 ## Environments
 
 All three are editable installs of one chrombpnet-refactor checkout
