@@ -315,7 +315,7 @@ def _add_jax_training_options(optional):
 #: discovery it is built from. Each defaults to None, meaning absent, and an
 #: absent one is removed from the namespace (drop_absent) before any stage
 #: sees it, so <prefix>.args.json is unchanged unless it was given.
-REPORT_OPTIONS = ("tomtom_lite", "interpret_subsample", "modisco_max_seqlets",
+REPORT_OPTIONS = ("tomtom_lite", "motif_db", "interpret_subsample", "modisco_max_seqlets",
                   "modisco_window")
 
 
@@ -361,6 +361,7 @@ def _add_report_options(optional, interpretation=True):
     discovery that the report is built from. Not for modisco_motifs, which is
     given its scores and has its own --max-seqlets and --window."""
     optional.add_argument("--tomtom-lite", action="store_true", default=None, help="Match the TF-MoDISco motifs with TOMTOM-lite (memelite) instead of MEME's tomtom: MEME is not needed, and the report gives uncorrected p-values (pval0..2) instead of q-values. Needs TF-MoDISco 2.5 or later, which every environment file installs")
+    optional.add_argument("--motif-db", default=None, help="Motif database the TF-MoDISco motifs are matched against: human (the default: JASPAR 2026 and HOCOMOCO v14 core motifs, chrombpnet/data/HUMAN_JASPAR26-HOCOMOCOV14_Core_single_PFM_ATAC_DNASE.meme.txt), mouse (their mouse motifs), both after chrombpnet 1.x's 14 Tn5 and DNase bias motifs; chrombpnet (chrombpnet 1.x's motifs.meme.txt); or the path of a MEME file")
     if not interpretation:
         return
     optional.add_argument("--interpret-subsample", type=positive_int, default=None, help="Number of peaks, sampled with --seed, whose contribution scores the TF-MoDISco motif reports are built from (default 30000; all peaks if there are fewer). The sample is written to auxiliary/30K_subsample_peaks.bed whatever its size")

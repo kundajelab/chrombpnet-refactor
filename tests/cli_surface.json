@@ -432,6 +432,16 @@
     "required": false,
     "type": "even_positive_int"
   },
+  "bias pipeline motif_db": {
+    "choices": null,
+    "default": "None",
+    "nargs": "None",
+    "options": [
+      "--motif-db"
+    ],
+    "required": false,
+    "type": "None"
+  },
   "bias pipeline muon_lr": {
     "choices": null,
     "default": "None",
@@ -1126,6 +1136,16 @@
     ],
     "required": false,
     "type": "even_positive_int"
+  },
+  "bias qc motif_db": {
+    "choices": null,
+    "default": "None",
+    "nargs": "None",
+    "options": [
+      "--motif-db"
+    ],
+    "required": false,
+    "type": "None"
   },
   "bias qc nonpeaks": {
     "choices": null,
@@ -2521,6 +2541,16 @@
     "required": false,
     "type": "int"
   },
+  "modisco_motifs motif_db": {
+    "choices": null,
+    "default": "None",
+    "nargs": "None",
+    "options": [
+      "--motif-db"
+    ],
+    "required": false,
+    "type": "None"
+  },
   "modisco_motifs n_leiden": {
     "choices": null,
     "default": "2",
@@ -2997,6 +3027,16 @@
     ],
     "required": false,
     "type": "even_positive_int"
+  },
+  "pipeline motif_db": {
+    "choices": null,
+    "default": "None",
+    "nargs": "None",
+    "options": [
+      "--motif-db"
+    ],
+    "required": false,
+    "type": "None"
   },
   "pipeline muon_lr": {
     "choices": null,
@@ -4317,6 +4357,16 @@
     ],
     "required": false,
     "type": "even_positive_int"
+  },
+  "qc motif_db": {
+    "choices": null,
+    "default": "None",
+    "nargs": "None",
+    "options": [
+      "--motif-db"
+    ],
+    "required": false,
+    "type": "None"
   },
   "qc nonpeaks": {
     "choices": null,

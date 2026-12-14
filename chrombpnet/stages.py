@@ -23,7 +23,7 @@ import warnings
 import numpy as np
 import pandas as pd
 
-from chrombpnet.data import DefaultDataFile, get_default_data_path
+from chrombpnet.data import motif_database_path
 from chrombpnet.options import as_options
 from chrombpnet.seed import DEFAULT_SEED
 
@@ -252,14 +252,14 @@ def run_modisco(options, layout, scores_name, kind, pdf_name):
 
     ``kind`` is "profile" or "counts" and selects both the results filename and
     the ``evaluation/modisco_<kind>/`` report directory. ``options`` supplies the
-    report options (``--tomtom-lite``, ``--modisco-max-seqlets``,
-    ``--modisco-window``), each absent unless given; absent ones keep
-    run_motifs' defaults.
+    report options (``--tomtom-lite``, ``--motif-db``,
+    ``--modisco-max-seqlets``, ``--modisco-window``), each absent unless
+    given; absent ones keep the defaults.
     """
     from chrombpnet.evaluation.modisco.api import generate_report, run_motifs
     import chrombpnet.evaluation.modisco.convert_html_to_pdf as convert_html_to_pdf
 
-    meme_file = get_default_data_path(DefaultDataFile.motifs_meme)
+    meme_file = motif_database_path(getattr(options, "motif_db", None))
     results = layout.interpret_subsample(
         f"modisco_results_{kind}_scores.h5")
     report_dir = layout.modisco_dir(kind)

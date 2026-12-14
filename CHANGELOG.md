@@ -1,5 +1,27 @@
 # Changelog
 
+## Motif reports match the human JASPAR 2026 + HOCOMOCO v14 motifs; `--motif-db`
+
+- **Output change.** The TF-MoDISco reports (`pipeline`, `qc`, `bias
+  pipeline`, `bias qc`, `modisco_motifs`) match motifs against
+  `chrombpnet/data/HUMAN_JASPAR26-HOCOMOCOV14_Core_single_PFM_ATAC_DNASE.meme.txt`
+  (3,142 motifs) instead of chrombpnet 1.x's `motifs.meme.txt` (2,193), so
+  their match columns name JASPAR/HOCOMOCO motifs. Its first 14 motifs are
+  `motifs.meme.txt`'s Tn5 and DNase bias motifs, under the same names
+  (`DNASE_6` ... `DNASE_1`, `TN5_8` ... `TN5_1`), so a bias model's report
+  still names its enzyme motif.
+- **New option.** `--motif-db` picks the database: `human` (the default),
+  `mouse` (`MOUSE_JASPAR26-HOCOMOCOV14_Core_single_PFM_ATAC_DNASE.meme.txt`,
+  1,627 motifs, the same 14 first), `chrombpnet` (`motifs.meme.txt`, as
+  before), or the path of a MEME file. A value that is neither stops the
+  command before any work. Not given, it is not recorded in `args.json`.
+- The two new files are tfmodisco's `data/` `HUMAN_` and
+  `MOUSE_JASPAR26-HOCOMOCOV14_Core_single_PFM.meme.txt` (3,128 and 1,613
+  JASPAR 2026 + HOCOMOCO v14 core motifs) with the 14 bias motifs' blocks
+  copied verbatim in front; the rest is byte for byte theirs.
+  `chrombpnet.data.motif_database_path` resolves the option;
+  `print_meme_motif_file` prints the default file.
+
 ## The container images go to the GitHub Container Registry
 
 - The `Docker Image` workflow publishes the three images to

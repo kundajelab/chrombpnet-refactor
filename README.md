@@ -56,7 +56,9 @@ _For older glibc <=2.17 (e.g. CentOS 7): PyTorch: see `envs/chrombpnet-pytorch-g
 - The motif reports use TF-MoDISco and match motifs with MEME's `tomtom`;
   `--tomtom-lite` uses TOMTOM-lite (memelite) instead, with uncorrected
   p-values. TOMTOM-lite needs TF-MoDISco 2.5 or later, which every
-  environment here has.
+  environment here has. They match against the human JASPAR 2026 and
+  HOCOMOCO v14 core motifs, with chrombpnet 1.x's Tn5 and DNase bias motifs,
+  by default (`--motif-db`, below).
 
 ## Quick Start
 
@@ -294,7 +296,7 @@ ChromBPNet (TensorFlow) `.h5` models go to the same arguments as any other
 
 `pipeline`, `qc`, `bias pipeline` and `bias qc` end with TF-MoDISco motif
 reports, built from contribution scores on a `--seed` sample of the peaks.
-Four options control them, all off by default:
+Five options control them, all off by default:
 
 | option | default |
 |---|---|
@@ -302,6 +304,7 @@ Four options control them, all off by default:
 | `--modisco-max-seqlets N` | 50 000 seqlets per positive/negative pattern group |
 | `--modisco-window BP` | 500 bp centred window; even, at most the input length |
 | `--tomtom-lite` | match motifs with TOMTOM-lite instead of MEME's `tomtom` (also on `modisco_motifs`) |
+| `--motif-db NAME\|FILE` | `human`: JASPAR 2026 + HOCOMOCO v14 core motifs (3,128); `mouse`: their mouse motifs (1,613), both after chrombpnet 1.x's 14 Tn5 and DNase bias motifs; `chrombpnet`: chrombpnet 1.x's `motifs.meme.txt` (2,193); or a MEME file (also on `modisco_motifs`) |
 
 `modisco_motifs` takes its own `--max-seqlets` and `--window`.
 

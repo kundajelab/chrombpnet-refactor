@@ -1,7 +1,7 @@
 import chrombpnet.parsers as parsers
 from chrombpnet import compression, engines, exit_fast, fused_kernels, malloc_tuning
 import os
-from chrombpnet.data import DefaultDataFile, get_default_data_path
+from chrombpnet.data import motif_database_path
 import chrombpnet.pipelines as pipelines
 from chrombpnet.layout import RunLayout
 from chrombpnet.options import Options
@@ -30,10 +30,14 @@ def check_tomtom(args):
 
 	The report runs at the very end, hours into a pipeline, and modiscolite
 	looks tomtom up on PATH only then. shutil.which("tomtom") is exactly its
-	lookup.
+	lookup. A --motif-db that names no database or file is refused here too.
 	"""
 	if not runs_motif_report(args):
 		return
+	try:
+		motif_database_path(getattr(args, "motif_db", None))
+	except ValueError as error:
+		raise SystemExit(f"chrombpnet: error: {error}")
 	if getattr(args, "tomtom_lite", None):
 		from chrombpnet.evaluation.modisco.api import supports_tomtom_lite
 		if not supports_tomtom_lite():
@@ -187,7 +191,7 @@ def main():
 
 	elif args.cmd == "modisco_motifs":
 		from chrombpnet.evaluation.modisco.api import generate_report, run_motifs
-		meme_file=get_default_data_path(DefaultDataFile.motifs_meme)
+		meme_file=motif_database_path(getattr(args, "motif_db", None))
 
 		run_motifs(args.h5py, args.output_prefix+"_modisco.h5",
 			max_seqlets=args.max_seqlets, window=args.window,
