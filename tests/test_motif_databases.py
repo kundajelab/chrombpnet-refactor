@@ -52,7 +52,7 @@ def test_each_named_database_is_a_packaged_meme_file(name):
 
 @pytest.mark.parametrize("name", ["human", "mouse"])
 def test_the_new_sets_start_with_chrombpnet_1x_bias_motifs_verbatim(name):
-    """motifs.meme.txt's leading Tn5 and DNase motifs, same names and
+    """chrombpnet 1.x's leading Tn5 and DNase motifs, same names and
     matrices, first; none of the set's own motifs is a bias motif."""
     bias = _blocks(motif_database_path("chrombpnet"))[:len(BIAS_MOTIFS)]
     blocks = _blocks(motif_database_path(name))

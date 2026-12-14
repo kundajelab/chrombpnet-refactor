@@ -436,10 +436,10 @@ python -m chrombpnet.evaluation.modisco.api motifs -i $output_dir/evaluation/int
 
 meme_dir=$(chrombpnet_srcdir)"/../data"
 
-echo $( timestamp ): "python -m chrombpnet.evaluation.modisco.api report -i $output_dir/evaluation/interpret"/modisco_results_allChroms_profile.hdf5" -o  $output_dir/evaluation/interpret/modisco_reports_profile/ -s "./" -m $meme_dir/motifs.meme.txt" | tee -a $logfile
-python -m chrombpnet.evaluation.modisco.api report -i $output_dir/evaluation/interpret"/modisco_results_allChroms_profile.hdf5" -o  $output_dir/evaluation/interpret/modisco_reports_profile/ -s "./" -m $meme_dir/motifs.meme.txt  | tee -a $logfile
-echo $( timestamp ): "python -m chrombpnet.evaluation.modisco.api report -i $output_dir/evaluation/interpret"/modisco_results_allChroms_counts.hdf5" -o  $output_dir/evaluation/interpret/modisco_reports_counts/ -s "./" -m $meme_dir/motifs.meme.txt" | tee -a $logfile
-python -m chrombpnet.evaluation.modisco.api report -i $output_dir/evaluation/interpret"/modisco_results_allChroms_counts.hdf5" -o  $output_dir/evaluation/interpret/modisco_reports_counts/ -s "./" -m $meme_dir/motifs.meme.txt  | tee -a $logfile
+echo $( timestamp ): "python -m chrombpnet.evaluation.modisco.api report -i $output_dir/evaluation/interpret"/modisco_results_allChroms_profile.hdf5" -o  $output_dir/evaluation/interpret/modisco_reports_profile/ -s "./" -m $meme_dir/chrombpnet_reference_motifs_old.meme.txt" | tee -a $logfile
+python -m chrombpnet.evaluation.modisco.api report -i $output_dir/evaluation/interpret"/modisco_results_allChroms_profile.hdf5" -o  $output_dir/evaluation/interpret/modisco_reports_profile/ -s "./" -m $meme_dir/chrombpnet_reference_motifs_old.meme.txt  | tee -a $logfile
+echo $( timestamp ): "python -m chrombpnet.evaluation.modisco.api report -i $output_dir/evaluation/interpret"/modisco_results_allChroms_counts.hdf5" -o  $output_dir/evaluation/interpret/modisco_reports_counts/ -s "./" -m $meme_dir/chrombpnet_reference_motifs_old.meme.txt" | tee -a $logfile
+python -m chrombpnet.evaluation.modisco.api report -i $output_dir/evaluation/interpret"/modisco_results_allChroms_counts.hdf5" -o  $output_dir/evaluation/interpret/modisco_reports_counts/ -s "./" -m $meme_dir/chrombpnet_reference_motifs_old.meme.txt  | tee -a $logfile
 
 
 echo $( timestamp ): "chrombpnet_convert_html_to_pdf -i $output_dir/evaluation/interpret/modisco_reports_profile/motifs.html -o $output_dir/evaluation/profile_motifs.pdf" | tee -a $logfile

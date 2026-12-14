@@ -304,7 +304,7 @@ Five options control them, all off by default:
 | `--modisco-max-seqlets N` | 50 000 seqlets per positive/negative pattern group |
 | `--modisco-window BP` | 500 bp centred window; even, at most the input length |
 | `--tomtom-lite` | match motifs with TOMTOM-lite instead of MEME's `tomtom` (also on `modisco_motifs`) |
-| `--motif-db NAME\|FILE` | `human`: JASPAR 2026 + HOCOMOCO v14 core motifs (3,128); `mouse`: their mouse motifs (1,613), both after chrombpnet 1.x's 14 Tn5 and DNase bias motifs; `chrombpnet`: chrombpnet 1.x's `motifs.meme.txt` (2,193); or a MEME file (also on `modisco_motifs`) |
+| `--motif-db NAME\|FILE` | `human`: JASPAR 2026 + HOCOMOCO v14 core motifs (3,128); `mouse`: their mouse motifs (1,613), both after chrombpnet 1.x's 14 Tn5 and DNase bias motifs; `chrombpnet`: chrombpnet 1.x's motifs, `chrombpnet_reference_motifs_old.meme.txt` (2,193); or a MEME file (also on `modisco_motifs`) |
 
 `modisco_motifs` takes its own `--max-seqlets` and `--window`.
 

@@ -8,7 +8,7 @@ class DefaultDataFile(Enum):
     motif_to_pwm_atac = "motif_to_pwm.ATAC.tsv"
     motif_to_pwm_dnase = "motif_to_pwm.DNASE.tsv"
     motif_to_pwm_tf = "motif_to_pwm.TF.tsv"
-    motifs_meme = "motifs.meme.txt"
+    motifs_meme = "chrombpnet_reference_motifs_old.meme.txt"
     motifs_meme_human = "HUMAN_JASPAR26-HOCOMOCOV14_Core_single_PFM_ATAC_DNASE.meme.txt"
     motifs_meme_mouse = "MOUSE_JASPAR26-HOCOMOCOV14_Core_single_PFM_ATAC_DNASE.meme.txt"
 
@@ -16,9 +16,9 @@ class DefaultDataFile(Enum):
 #: The motif databases the TF-MoDISco reports match motifs against
 #: (``--motif-db``), by name. human, the default: the JASPAR 2026 and
 #: HOCOMOCO v14 core motifs (3,128). mouse: the same collections' mouse
-#: motifs (1,613). Both start with motifs.meme.txt's 14 Tn5 and DNase bias
-#: motifs (TN5_*, DNASE_*). chrombpnet: chrombpnet 1.x's motifs.meme.txt
-#: (2,193).
+#: motifs (1,613). Both start with chrombpnet 1.x's 14 Tn5 and DNase bias
+#: motifs (TN5_*, DNASE_*). chrombpnet: chrombpnet 1.x's motifs (2,193),
+#: chrombpnet_reference_motifs_old.meme.txt (its motifs.meme.txt).
 MOTIF_DATABASES = {
     "human": DefaultDataFile.motifs_meme_human,
     "mouse": DefaultDataFile.motifs_meme_mouse,

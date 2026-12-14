@@ -1,5 +1,12 @@
 # Changelog
 
+## `motifs.meme.txt` is `chrombpnet_reference_motifs_old.meme.txt`
+
+- **Renamed, no output change.** chrombpnet 1.x's motif set in
+  `chrombpnet/data/` (2,193 motifs, `--motif-db chrombpnet`) is now
+  `chrombpnet_reference_motifs_old.meme.txt`, unchanged. The legacy
+  workflows' motif reports read it under the new name.
+
 ## Motif reports match the human JASPAR 2026 + HOCOMOCO v14 motifs; `--motif-db`
 
 - **Output change.** The TF-MoDISco reports (`pipeline`, `qc`, `bias
