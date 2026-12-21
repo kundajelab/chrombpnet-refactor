@@ -38,6 +38,13 @@ def check_tomtom(args):
 		motif_database_path(getattr(args, "motif_db", None))
 	except ValueError as error:
 		raise SystemExit(f"chrombpnet: error: {error}")
+	if getattr(args, "tomtom_workers", None):
+		if getattr(args, "tomtom_lite", None):
+			raise SystemExit("chrombpnet: error: --tomtom-workers cannot be combined with --tomtom-lite")
+		from chrombpnet.evaluation.modisco.parallel import executable
+		if executable() is None:
+			raise SystemExit("chrombpnet: error: --tomtom-workers needs tomtom-simd or tomtom on PATH")
+		return
 	if getattr(args, "tomtom_lite", None):
 		from chrombpnet.evaluation.modisco.api import supports_tomtom_lite
 		if not supports_tomtom_lite():
@@ -198,7 +205,8 @@ def main():
 			n_leiden_runs=args.n_leiden, verbose=args.verbose)
 		generate_report(args.output_prefix+"_modisco.h5",
 			args.output_prefix+"_reports", meme_file,
-			tomtom_lite=bool(getattr(args, "tomtom_lite", None)))
+			tomtom_lite=bool(getattr(args, "tomtom_lite", None)),
+			tomtom_workers=getattr(args, "tomtom_workers", None))
 		
 		import chrombpnet.evaluation.modisco.convert_html_to_pdf as convert_html_to_pdf
 		convert_html_to_pdf.main(args.output_prefix+"_reports/motifs.html",args.output_prefix+"_reports/motifs.pdf")

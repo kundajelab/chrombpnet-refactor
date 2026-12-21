@@ -626,6 +626,16 @@
     "required": false,
     "type": "None"
   },
+  "bias pipeline tomtom_workers": {
+    "choices": null,
+    "default": "None",
+    "nargs": "None",
+    "options": [
+      "--tomtom-workers"
+    ],
+    "required": false,
+    "type": "positive_int"
+  },
   "bias pipeline trackables": {
     "choices": null,
     "default": "['logcount_predictions_loss', 'loss', 'logits_profile_predictions_loss', 'val_logcount_predictions_loss', 'val_loss', 'val_logits_profile_predictions_loss']",
@@ -1213,6 +1223,16 @@
     ],
     "required": false,
     "type": "None"
+  },
+  "bias qc tomtom_workers": {
+    "choices": null,
+    "default": "None",
+    "nargs": "None",
+    "options": [
+      "--tomtom-workers"
+    ],
+    "required": false,
+    "type": "positive_int"
   },
   "bias train ATAC_ref_path": {
     "choices": null,
@@ -2583,6 +2603,16 @@
     "required": false,
     "type": "None"
   },
+  "modisco_motifs tomtom_workers": {
+    "choices": null,
+    "default": "None",
+    "nargs": "None",
+    "options": [
+      "--tomtom-workers"
+    ],
+    "required": false,
+    "type": "positive_int"
+  },
   "modisco_motifs verbose": {
     "choices": null,
     "default": "False",
@@ -3222,6 +3252,16 @@
     ],
     "required": false,
     "type": "None"
+  },
+  "pipeline tomtom_workers": {
+    "choices": null,
+    "default": "None",
+    "nargs": "None",
+    "options": [
+      "--tomtom-workers"
+    ],
+    "required": false,
+    "type": "positive_int"
   },
   "pipeline trackables": {
     "choices": null,
@@ -4434,6 +4474,16 @@
     ],
     "required": false,
     "type": "None"
+  },
+  "qc tomtom_workers": {
+    "choices": null,
+    "default": "None",
+    "nargs": "None",
+    "options": [
+      "--tomtom-workers"
+    ],
+    "required": false,
+    "type": "positive_int"
   },
   "train ATAC_ref_path": {
     "choices": null,

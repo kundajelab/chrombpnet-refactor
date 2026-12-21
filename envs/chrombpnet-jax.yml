@@ -24,7 +24,6 @@ dependencies:
   - scipy>=1.15
   - scikit-learn>=1.3
   - matplotlib>=3.9
-  - pybigwig>=0.3.22
   - pyfaidx>=0.8.1
   - pillow
   # Native Pango/Cairo stack required by the pip-installed WeasyPrint package.
@@ -36,8 +35,8 @@ dependencies:
   - samtools
   - ucsc-bedgraphtobigwig
   # Provides the `tomtom` executable used by modiscolite report generation.
-  # 5.5.9's tomtom binary requires at most GLIBC_2.14 (so it runs on glibc 2.17 hosts too).
-  - meme=5.5.9
+  # Match the optional SIMD build for per-query comparisons.
+  - meme=5.5.7
   - pip:
       - -r requirements-jax.txt
       - -e ..[jax]
