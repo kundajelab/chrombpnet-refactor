@@ -549,3 +549,14 @@ The original ChromBPNet paper and codebase can be found here:
 	journal = {bioRxiv}
 }
 ```
+## QuertermousLab motif reports
+
+Add `--tomtom-workers 8` to `pipeline`, `bias pipeline`, `qc`, `bias qc` or `modisco_motifs` to run independent MEME searches in parallel and reuse duplicate target logos. Each query keeps its own q-values. Omitting the flag retains upstream behavior.
+
+The parallel writer uses the pinned TF-MoDISco 2.6.0 and prefers `tomtom-simd` on PATH, falling back to `tomtom`. To build the optional CPU optimization with GCC on x86-64 Linux, use a configured and compiled MEME 5.5.7 source tree.
+
+```bash
+python tools/build_tomtom.py --source /path/to/meme-5.5.7 --prefix "$CONDA_PREFIX"
+```
+
+On one fixed 30,000-region TF-MoDISco result (58 motifs, human database), HTML and PDF generation took **425.5 s** with serial MEME 5.5.7 and **26.4 s** with eight workers and SIMD (**16.1×**). HTML and all 256 PNGs matched byte for byte. Rendered PDFs matched at 96 dpi. Timings exclude training and motif discovery.

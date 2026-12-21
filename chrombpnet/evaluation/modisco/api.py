@@ -193,7 +193,7 @@ def _has_patterns(path):
 
 @_keeps_torch_threads
 def generate_report(input_path, output_dir, motif_file=None, image_suffix="./",
-                    tomtom_lite=False):
+                    tomtom_lite=False, tomtom_workers=None):
     """Generate the latest supported compact HTML report (``motifs.html``).
 
     ``tomtom_lite`` matches the motifs with TOMTOM-lite (memelite) instead of
@@ -201,6 +201,8 @@ def generate_report(input_path, output_dir, motif_file=None, image_suffix="./",
     p-values (``pval0..``) instead of q-values. ``ttl`` is passed to
     ``report_motifs`` only then, so the default call is what it always was.
     """
+    if tomtom_workers is not None and (tomtom_workers < 1 or tomtom_lite):
+        raise ValueError("tomtom_workers must be positive and requires MEME Tomtom")
     if tomtom_lite and not supports_tomtom_lite():
         raise RuntimeError(
             "tomtom_lite needs TF-MoDISco 2.5 or later (report_motifs(ttl=...)); "
@@ -208,6 +210,11 @@ def generate_report(input_path, output_dir, motif_file=None, image_suffix="./",
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     *_, report = _modisco_modules()
+    if tomtom_workers is not None and motif_file is not None:
+        from .parallel import write_report
+        write_report(report, Path(input_path), str(output_dir), image_suffix,
+                     motif_file, PATTERN_GROUPS, tomtom_workers)
+        return output_dir / "motifs.html"
     options = {}
     # memelite's tomtom fails on an empty pattern list; with no patterns there
     # is nothing to match, and MEME's tomtom is not called either.

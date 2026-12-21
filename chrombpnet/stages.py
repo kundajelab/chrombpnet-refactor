@@ -271,7 +271,8 @@ def run_modisco(options, layout, scores_name, kind, pdf_name):
     run_motifs(layout.interpret_subsample(f"{scores_name}.{kind}_scores.h5"),
                results, **settings)
     generate_report(results, report_dir, meme_file,
-                    tomtom_lite=bool(getattr(options, "tomtom_lite", None)))
+                    tomtom_lite=bool(getattr(options, "tomtom_lite", None)),
+                    tomtom_workers=getattr(options, "tomtom_workers", None))
     convert_html_to_pdf.main(report_dir + "motifs.html",
                              layout.evaluation(pdf_name))
 
